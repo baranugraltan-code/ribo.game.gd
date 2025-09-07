@@ -8,10 +8,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { auth } from "@/lib/auth";
-import { Edit, Trash2, LogOut } from "lucide-react";
-import type { GameWithServerCount, AdConfig } from "@shared/schema";
+import { Edit, Trash2, LogOut, Users, Shield, ShieldCheck } from "lucide-react";
+import type { GameWithServerCount, AdConfig, User } from "@shared/schema";
 
 const gameSchema = z.object({
   name: z.string().min(1, "Game name is required"),
@@ -55,6 +56,10 @@ export default function Admin() {
 
   const { data: ads = [] } = useQuery<AdConfig[]>({
     queryKey: ["/api/ads"],
+  });
+
+  const { data: users = [] } = useQuery<User[]>({
+    queryKey: ["/api/users"],
   });
 
   const addGameMutation = useMutation({
@@ -183,6 +188,37 @@ export default function Admin() {
     },
   });
 
+  const updateUserAdminMutation = useMutation({
+    mutationFn: async ({ userId, isAdmin }: { userId: string; isAdmin: boolean }) => {
+      const response = await fetch(`/api/users/${userId}/admin`, {
+        method: "PUT",
+        headers: auth.getAuthHeaders(),
+        body: JSON.stringify({ isAdmin }),
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to update user");
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/users"] });
+      toast({
+        title: "Success",
+        description: "User permissions updated successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update user permissions",
+        variant: "destructive",
+      });
+    },
+  });
+
   const onGameSubmit = (data: GameData) => {
     if (editingGame) {
       updateGameMutation.mutate({ id: editingGame.id, data });
@@ -215,6 +251,19 @@ export default function Admin() {
 
   const getAdContent = (type: string) => {
     return ads.find(ad => ad.type === type)?.content || "";
+  };
+
+  const handleToggleUserAdmin = (userId: string, currentAdmin: boolean) => {
+    if (userId === user?.id) {
+      toast({
+        title: "Error",
+        description: "You cannot change your own admin status",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    updateUserAdminMutation.mutate({ userId, isAdmin: !currentAdmin });
   };
 
   return (
@@ -388,6 +437,71 @@ export default function Admin() {
             </Card>
           </div>
 
+          {/* User Management */}
+          <Card className="glass-card border-border mt-8" data-testid="user-management-card">
+            <CardHeader>
+              <CardTitle className="text-2xl font-bold text-foreground flex items-center gap-2">
+                <Users className="w-6 h-6" />
+                User Management
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {users.length === 0 ? (
+                <p className="text-muted-foreground text-center py-8" data-testid="no-users">
+                  No users found.
+                </p>
+              ) : (
+                <div className="space-y-4" data-testid="users-list">
+                  {users.map((userItem) => (
+                    <div key={userItem.id} className="server-card rounded-xl p-6 flex items-center justify-between" data-testid={`user-item-${userItem.id}`}>
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
+                          {userItem.isAdmin ? (
+                            <ShieldCheck className="w-6 h-6 text-accent" />
+                          ) : (
+                            <Shield className="w-6 h-6 text-muted-foreground" />
+                          )}
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-white flex items-center gap-2" data-testid={`user-name-${userItem.id}`}>
+                            {userItem.username}
+                            {userItem.isAdmin && (
+                              <span className="text-xs bg-accent text-accent-foreground px-2 py-1 rounded">
+                                Admin
+                              </span>
+                            )}
+                          </h3>
+                          <p className="text-sm text-muted-foreground" data-testid={`user-email-${userItem.id}`}>
+                            {userItem.email}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            Joined: {new Date(userItem.createdAt).toLocaleDateString()}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2">
+                          <Label htmlFor={`admin-${userItem.id}`} className="text-sm text-muted-foreground">
+                            Admin
+                          </Label>
+                          <Switch
+                            id={`admin-${userItem.id}`}
+                            checked={userItem.isAdmin}
+                            onCheckedChange={() => handleToggleUserAdmin(userItem.id, userItem.isAdmin)}
+                            disabled={userItem.id === user?.id || updateUserAdminMutation.isPending}
+                            data-testid={`switch-admin-${userItem.id}`}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
           {/* Sidebar */}
           <div className="space-y-6">
             {/* Ad Management */}
@@ -437,8 +551,10 @@ export default function Admin() {
                 </form>
               </CardContent>
             </Card>
+          </div>
 
-            {/* Quick Stats */}
+          {/* Quick Stats */}
+          <div className="space-y-6">
             <Card className="server-card rounded-xl" data-testid="admin-stats">
               <CardContent className="p-6">
                 <h3 className="font-semibold text-white mb-4">Quick Stats</h3>
@@ -451,6 +567,16 @@ export default function Admin() {
                     <span className="text-muted-foreground">Total Servers</span>
                     <span className="text-primary font-medium">
                       {games.reduce((sum, game) => sum + game.serverCount, 0)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Total Users</span>
+                    <span className="text-accent font-medium">{users.length}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Admin Users</span>
+                    <span className="text-primary font-medium">
+                      {users.filter(u => u.isAdmin).length}
                     </span>
                   </div>
                 </div>

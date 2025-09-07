@@ -105,6 +105,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // Users routes
+  app.get("/api/users", authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      const users = await storage.getAllUsers();
+      const safeUsers = users.map(user => ({
+        id: user.id,
+        email: user.email,
+        username: user.username,
+        isAdmin: user.isAdmin,
+        createdAt: user.createdAt
+      }));
+      res.json(safeUsers);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/users/:id/admin", authenticateToken, requireAdmin, async (req: any, res) => {
+    try {
+      const { isAdmin } = req.body;
+      const user = await storage.updateUserAdmin(req.params.id, isAdmin);
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+      res.json({
+        id: user.id,
+        email: user.email,
+        username: user.username,
+        isAdmin: user.isAdmin,
+        createdAt: user.createdAt
+      });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
   // Games routes
   app.get("/api/games", async (req, res) => {
     try {
