@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { auth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
-import AuthModal from "./auth-modal";
+import AuthModal from "@/components/auth-modal";
 
 export default function Navbar() {
   const [location] = useLocation();

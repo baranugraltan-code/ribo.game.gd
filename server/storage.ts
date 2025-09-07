@@ -94,7 +94,7 @@ export class DatabaseStorage implements IStorage {
     const result = await db
       .delete(games)
       .where(eq(games.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount || 0) > 0;
   }
 
   // Servers
@@ -129,8 +129,8 @@ export class DatabaseStorage implements IStorage {
   async deleteServer(id: string, userId: string): Promise<boolean> {
     const result = await db
       .delete(servers)
-      .where(eq(servers.id, id).and(eq(servers.userId, userId)));
-    return result.rowCount > 0;
+      .where(sql`${servers.id} = ${id} AND ${servers.userId} = ${userId}`);
+    return (result.rowCount || 0) > 0;
   }
 
   async updateServerStatus(id: string, status: number): Promise<void> {
