@@ -1,0 +1,47 @@
+Build a modern website for Roblox private servers, inspired by rbxservers.xyz but not a copy. Use a unique purple-pink-blue gradient color theme with soft rounded cards and clean typography. The site should be mobile-friendly and simple.
+
+Requirements:
+
+1. Homepage:
+- Display all Roblox games that the admin adds.
+- Each game card shows: Game Image, Game Title, and Description.
+- Clicking a game opens that game’s page.
+- Add space for Google Ads / Goodleads ad banners (responsive). Example: top banner and a sidebar or between game cards.
+
+2. Game Page:
+- Show the game’s details (image, title, description).
+- Below, list all private servers for that game.
+- Two ways servers appear:
+  a) Automatically: if a user logs in with Roblox, fetch their owned private servers using the Roblox API:
+     - Authenticated user info: GET https://users.roblox.com/v1/users/authenticated
+     - Game private servers: GET https://games.roblox.com/v1/games/{GAME_ID}/private-servers
+  b) Manually: users can also submit servers with a form (Server Name + Description + Link).
+- Server cards should have: Server Name, Description, and Join button/link.
+- Server names must be exactly the same as on Roblox.
+- Place responsive ad banners between some server cards.
+
+3. Authentication:
+- Implement “Login with Roblox”.
+- Once logged in, automatically fetch the user’s Roblox ID and owned private servers.
+- Sync server names exactly as they appear on Roblox.
+- Logged-in users can also manually add new servers if they wish.
+
+4. Admin Panel (very simple):
+- Only the admin can add games.
+- Form fields: Game Name, Game Image URL, Game Description.
+- Add a section to paste ad codes (Google Ads, Goodleads etc). Example: header ad, sidebar ad, in-content ad.
+- No unnecessary features.
+- All buttons (Add, Edit, Delete) must work correctly.
+
+5. Design:
+- Use purple (#6C63FF), pink (#FF6FB1), and light blue (#6FE7FF) as main colors.
+- Rounded corners, hover effects, smooth transitions.
+- Modern and minimal layout.
+- Fully mobile responsive.
+- Ad spaces should be responsive and not break the layout.
+
+6. Output:
+- Generate full working code for the website including frontend, backend, and database.
+- Ensure Roblox login integration and API fetching works.
+- Make sure servers automatically sync with Roblox names after login.
+- Ads should be easy to configure from the admin panel.
