@@ -21,7 +21,7 @@ export default function Home() {
         </div>
 
         <Link href="/games">
-          <Button className="btn-gradient px-12 py-6 rounded-2xl text-white font-semibold text-xl transform transition-all duration-300 hover:scale-105" data-testid="button-discover">
+          <Button className="btn-gradient px-12 py-6 rounded-2xl font-semibold text-xl transform transition-all duration-300 hover:scale-105" data-testid="button-discover">
             <span className="flex items-center gap-3">
               <Search className="w-6 h-6" />
               Discover Games
