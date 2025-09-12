@@ -26,7 +26,9 @@ export default function Navbar() {
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             <Link href="/" className="flex items-center space-x-2" data-testid="logo-link">
-              <img src="/attached_assets/image_1757707890969.png" alt="Rovix Logo" className="w-8 h-8" />
+              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                <span className="text-white font-bold text-lg">R</span>
+              </div>
               <span className="text-xl font-bold gradient-text">Rovix</span>
             </Link>
             
