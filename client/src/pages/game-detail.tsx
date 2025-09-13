@@ -137,7 +137,7 @@ export default function GameDetail() {
               </div>
 
               <div className="flex gap-4">
-                <Button className="btn-gradient text-white" data-testid="button-view-roblox">
+                <Button className="btn-gradient" data-testid="button-view-roblox">
                   <ExternalLink className="w-5 h-5 mr-2" />
                   View on Roblox
                 </Button>
