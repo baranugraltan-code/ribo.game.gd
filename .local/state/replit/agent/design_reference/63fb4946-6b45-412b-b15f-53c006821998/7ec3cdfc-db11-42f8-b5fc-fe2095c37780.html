@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RobloxServers - Private Server Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    borderRadius: {
+                        lg: "var(--radius)",
+                        md: "calc(var(--radius) - 2px)",
+                        sm: "calc(var(--radius) - 4px)",
+                    },
+                    colors: {
+                        background: "var(--background)",
+                        foreground: "var(--foreground)",
+                        card: {
+                            DEFAULT: "var(--card)",
+                            foreground: "var(--card-foreground)",
+                        },
+                        primary: {
+                            DEFAULT: "var(--primary)",
+                            foreground: "var(--primary-foreground)",
+                        },
+                        secondary: {
+                            DEFAULT: "var(--secondary)",
+                            foreground: "var(--secondary-foreground)",
+                        },
+                        muted: {
+                            DEFAULT: "var(--muted)",
+                            foreground: "var(--muted-foreground)",
+                        },
+                        accent: {
+                            DEFAULT: "var(--accent)",
+                            foreground: "var(--accent-foreground)",
+                        },
+                        border: "var(--border)",
+                        input: "var(--input)",
+                        ring: "var(--ring)",
+                    },
+                    fontFamily: {
+                        sans: ["Inter", "system-ui", "sans-serif"],
+                    }
+                },
+            }
+        };
+    </script>
+    <style>
+        :root {
+            --background: hsl(0 0% 100%);
+            --foreground: hsl(222 84% 4.9%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(222 84% 4.9%);
+            --primary: hsl(262 83% 58%);
+            --primary-foreground: hsl(210 40% 98%);
+            --secondary: hsl(330 81% 60%);
+            --secondary-foreground: hsl(210 40% 98%);
+            --muted: hsl(210 40% 96%);
+            --muted-foreground: hsl(215 16% 46.9%);
+            --accent: hsl(262 73% 74%);
+            --accent-foreground: hsl(222 84% 4.9%);
+            --border: hsl(214 32% 91%);
+            --input: hsl(214 32% 91%);
+            --ring: hsl(262 83% 58%);
+            --radius: 0.75rem;
+        }
+        
+        .dark {
+            --background: hsl(222 84% 4.9%);
+            --foreground: hsl(210 40% 98%);
+            --card: hsl(222 84% 4.9%);
+            --card-foreground: hsl(210 40% 98%);
+            --primary: hsl(262 83% 58%);
+            --primary-foreground: hsl(210 40% 98%);
+            --secondary: hsl(330 81% 60%);
+            --secondary-foreground: hsl(210 40% 98%);
+            --muted: hsl(217 32% 17.5%);
+            --muted-foreground: hsl(215 20% 65%);
+            --accent: hsl(262 73% 74%);
+            --accent-foreground: hsl(210 40% 98%);
+            --border: hsl(217 32% 17.5%);
+            --input: hsl(217 32% 17.5%);
+            --ring: hsl(262 83% 58%);
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, hsl(262 83% 58%) 0%, hsl(330 81% 60%) 50%, hsl(262 73% 74%) 100%);
+        }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="h-full bg-background text-foreground font-sans">
+    <!-- @COMPONENT: MainApp [Root application component] -->
+    <div class="min-h-screen">
+        <!-- @COMPONENT: NavigationBar [Top navigation with logo and auth] -->
+        <nav class="bg-card border-b border-border sticky top-0 z-50 backdrop-blur-md bg-card/95">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 gradient-bg rounded-lg flex items-center justify-center">
+                            <i class="fas fa-gamepad text-white text-sm"></i>
+                        </div>
+                        <span class="text-xl font-bold text-foreground">RobloxServers</span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button id="adminBtn" class="text-muted-foreground hover:text-foreground transition-colors duration-200 font-medium" data-event="click:showAdminPanel">
+                            Admin
+                        </button>
+                        <button id="loginBtn" class="bg-primary text-primary-foreground px-4 py-2 rounded-lg hover:bg-primary/90 transition-all duration-200 font-medium" data-event="click:handleRobloxLogin">
+                            <i class="fab fa-roblox mr-2"></i>Login with Roblox
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        <!-- @END_COMPONENT: NavigationBar -->
+
+        <!-- @COMPONENT: HomePage [Landing page with discover button] -->
+        <div id="homepage" class="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-gradient-to-br from-muted/30 to-accent/10">
+            <div class="text-center space-y-8 px-4">
+                <div class="space-y-4">
+                    <h1 class="text-5xl md:text-7xl font-bold gradient-bg bg-clip-text text-transparent">
+                        RobloxServers
+                    </h1>
+                    <p class="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto">
+                        Discover and join private Roblox servers for your favorite games
+                    </p>
+                </div>
+                <button id="discoverBtn" class="group bg-primary text-primary-foreground px-8 py-4 rounded-xl text-lg font-semibold hover:bg-primary/90 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl" data-event="click:showGamesGrid">
+                    <span>Discover Games</span>
+                    <i class="fas fa-arrow-right ml-3 group-hover:translate-x-1 transition-transform duration-200"></i>
+                </button>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: HomePage -->
+
+        <!-- @COMPONENT: GamesGrid [Main games listing page] -->
+        <div id="gamesGrid" class="hidden min-h-[calc(100vh-4rem)]">
+            <!-- Search and Filters -->
+            <div class="bg-card border-b border-border py-6">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+                        <h2 class="text-2xl font-bold text-foreground">Popular Games</h2>
+                        <div class="relative w-full md:w-96">
+                            <input type="text" id="searchInput" placeholder="Search (Name or PlaceId)" class="w-full pl-12 pr-4 py-3 bg-muted border border-input rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent transition-all duration-200" data-event="input:handleSearch">
+                            <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-muted-foreground"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ad Banner Top -->
+            <div class="bg-muted/50 py-4" data-mock="true">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="bg-card rounded-lg p-6 text-center border border-border">
+                        <span class="text-muted-foreground">Advertisement Banner - 728x90 (Responsive)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Games Grid -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <!-- @MAP: games.map(game => ( -->
+                    <div class="game-card group bg-card rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 transform hover:scale-105 border border-border overflow-hidden cursor-pointer" data-event="click:openGame" data-bind="game.id">
+                        <!-- Modern gaming environment with neon lighting and futuristic elements -->
+                        <img src="https://images.unsplash.com/photo-1511512578047-dfb367046420?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=225" alt="Bee Swarm Simulator" class="w-full h-48 object-cover" data-bind="game.imageUrl">
+                        <div class="p-4">
+                            <h3 class="font-semibold text-lg text-foreground mb-2 group-hover:text-primary transition-colors duration-200" data-bind="game.title">Bee Swarm Simulator</h3>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-muted-foreground" data-bind="game.serverCount">1127 Servers</span>
+                                <i class="fas fa-external-link-alt text-muted-foreground group-hover:text-primary transition-colors duration-200"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="game-card group bg-card rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 transform hover:scale-105 border border-border overflow-hidden cursor-pointer" data-event="click:openGame">
+                        <!-- Anime-style character with vibrant colors and dynamic action -->
+                        <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=225" alt="Blox Fruits" class="w-full h-48 object-cover">
+                        <div class="p-4">
+                            <h3 class="font-semibold text-lg text-foreground mb-2 group-hover:text-primary transition-colors duration-200">Blox Fruits</h3>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-muted-foreground">701 Servers</span>
+                                <i class="fas fa-external-link-alt text-muted-foreground group-hover:text-primary transition-colors duration-200"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="game-card group bg-card rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 transform hover:scale-105 border border-border overflow-hidden cursor-pointer" data-event="click:openGame">
+                        <!-- Mystical hourglass with magical particles and time manipulation theme -->
+                        <img src="https://pixabay.com/get/gc2f100b811bf076aa1e24bc733b3e3f1c7e1e8df771a0521eeec01d4d1831e2aaca2020431239e1d9bcde796f2e5f1a6ca5b8e198b800b3b95621ba914653cee_1280.jpg" alt="Steal a Beast" class="w-full h-48 object-cover">
+                        <div class="p-4">
+                            <h3 class="font-semibold text-lg text-foreground mb-2 group-hover:text-primary transition-colors duration-200">Steal a Beast</h3>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-muted-foreground">519 Servers</span>
+                                <i class="fas fa-external-link-alt text-muted-foreground group-hover:text-primary transition-colors duration-200"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="game-card group bg-card rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 transform hover:scale-105 border border-border overflow-hidden cursor-pointer" data-event="click:openGame">
+                        <!-- Anime character with pink hair in a magical fantasy setting -->
+                        <img src="https://pixabay.com/get/g58f810b7414e593f304eb5c9a42d8990f449551fdf54fd9abceb00dac1fdd8a5aec4d8dbaa6504565c7c7f0a3ad50f8667eb2be671fb8e0de890b8051dabf464_1280.jpg" alt="Arise Crossover" class="w-full h-48 object-cover">
+                        <div class="p-4">
+                            <h3 class="font-semibold text-lg text-foreground mb-2 group-hover:text-primary transition-colors duration-200">Arise Crossover</h3>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-muted-foreground">504 Servers</span>
+                                <i class="fas fa-external-link-alt text-muted-foreground group-hover:text-primary transition-colors duration-200"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="game-card group bg-card rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 transform hover:scale-105 border border-border overflow-hidden cursor-pointer" data-event="click:openGame">
+                        <!-- Mysterious hooded figure in dark fantasy setting -->
+                        <img src="https://images.unsplash.com/photo-1518709594023-6eab9bab7b23?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=225" alt="Lady Gaga Dress Up" class="w-full h-48 object-cover">
+                        <div class="p-4">
+                            <h3 class="font-semibold text-lg text-foreground mb-2 group-hover:text-primary transition-colors duration-200">Lady Gaga Dress Up</h3>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-muted-foreground">460 Servers</span>
+                                <i class="fas fa-external-link-alt text-muted-foreground group-hover:text-primary transition-colors duration-200"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="game-card group bg-card rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 transform hover:scale-105 border border-border overflow-hidden cursor-pointer" data-event="click:openGame">
+                        <!-- Colorful bubble with rainbow effects and playful atmosphere -->
+                        <img src="https://pixabay.com/get/g36efb0616bec244b6c0fa3fe7f307beae2a2507baca1dc0b3bd62ddbbb746b29004964d3423abac6e36046dd17f0a78d1d8d1f183b389aa6fb27bc6755f384dd_1280.jpg" alt="Bubble Gum Simulator" class="w-full h-48 object-cover">
+                        <div class="p-4">
+                            <h3 class="font-semibold text-lg text-foreground mb-2 group-hover:text-primary transition-colors duration-200">Bubble Gum Simulator</h3>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-muted-foreground">280 Servers</span>
+                                <i class="fas fa-external-link-alt text-muted-foreground group-hover:text-primary transition-colors duration-200"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="game-card group bg-card rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 transform hover:scale-105 border border-border overflow-hidden cursor-pointer" data-event="click:openGame">
+                        <!-- Strategic war scene with military elements and tactical gameplay -->
+                        <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=225" alt="Rise of Nations" class="w-full h-48 object-cover">
+                        <div class="p-4">
+                            <h3 class="font-semibold text-lg text-foreground mb-2 group-hover:text-primary transition-colors duration-200">Rise of Nations</h3>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-muted-foreground">261 Servers</span>
+                                <i class="fas fa-external-link-alt text-muted-foreground group-hover:text-primary transition-colors duration-200"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="game-card group bg-card rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 transform hover:scale-105 border border-border overflow-hidden cursor-pointer" data-event="click:openGame">
+                        <!-- Dark tower with hellish atmosphere and gothic architecture -->
+                        <img src="https://images.unsplash.com/photo-1518709594023-6eab9bab7b23?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=225" alt="Tower of Hell" class="w-full h-48 object-cover">
+                        <div class="p-4">
+                            <h3 class="font-semibold text-lg text-foreground mb-2 group-hover:text-primary transition-colors duration-200">Tower of Hell</h3>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-muted-foreground">54 Servers</span>
+                                <i class="fas fa-external-link-alt text-muted-foreground group-hover:text-primary transition-colors duration-200"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+
+                <!-- Ad Banner Between Content -->
+                <div class="my-12" data-mock="true">
+                    <div class="bg-card rounded-lg p-6 text-center border border-border">
+                        <span class="text-muted-foreground">Advertisement Banner - In-Content (Responsive)</span>
+                    </div>
+                </div>
+
+                <!-- Load More Button -->
+                <div class="text-center mt-8">
+                    <button class="bg-muted text-muted-foreground px-6 py-3 rounded-lg hover:bg-muted/80 transition-all duration-200 font-medium" data-event="click:loadMoreGames">
+                        Load More Games
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: GamesGrid -->
+
+        <!-- @COMPONENT: GameDetailsPage [Individual game page with servers] -->
+        <div id="gameDetailsPage" class="hidden min-h-[calc(100vh-4rem)]">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <!-- Back Button -->
+                <button id="backToGames" class="flex items-center text-muted-foreground hover:text-foreground transition-colors duration-200 mb-6" data-event="click:backToGames">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    Back to Games
+                </button>
+
+                <!-- Game Header -->
+                <div class="bg-card rounded-xl shadow-sm border border-border overflow-hidden mb-8">
+                    <div class="md:flex">
+                        <div class="md:w-1/3">
+                            <!-- Selected game image with detailed environment -->
+                            <img src="https://images.unsplash.com/photo-1511512578047-dfb367046420?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400" alt="Game Screenshot" class="w-full h-64 md:h-full object-cover" data-bind="selectedGame.imageUrl">
+                        </div>
+                        <div class="p-6 md:w-2/3">
+                            <h1 class="text-3xl font-bold text-foreground mb-4" data-bind="selectedGame.title">Bee Swarm Simulator</h1>
+                            <p class="text-muted-foreground mb-6" data-bind="selectedGame.description">Collect pollen, defeat bugs, and explore a colorful world with your swarm of bees. Build your hive, discover new areas, and become the ultimate beekeeper in this addictive simulator game.</p>
+                            <div class="flex items-center space-x-6 text-sm">
+                                <div class="flex items-center">
+                                    <i class="fas fa-server text-primary mr-2"></i>
+                                    <span class="font-medium" data-bind="selectedGame.serverCount">1127 Active Servers</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fas fa-users text-secondary mr-2"></i>
+                                    <span class="font-medium">Online Players: 45.2K</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Server Management Actions -->
+                <div class="flex flex-col sm:flex-row gap-4 mb-6">
+                    <button id="addServerBtn" class="bg-primary text-primary-foreground px-4 py-2 rounded-lg hover:bg-primary/90 transition-all duration-200 font-medium" data-event="click:showAddServerModal">
+                        <i class="fas fa-plus mr-2"></i>Add Server Manually
+                    </button>
+                    <button id="syncServersBtn" class="bg-secondary text-secondary-foreground px-4 py-2 rounded-lg hover:bg-secondary/90 transition-all duration-200 font-medium" data-event="click:syncRobloxServers">
+                        <i class="fas fa-sync mr-2"></i>Sync My Roblox Servers
+                    </button>
+                </div>
+
+                <!-- Servers List -->
+                <div class="space-y-4">
+                    <h2 class="text-xl font-semibold text-foreground">Available Private Servers</h2>
+                    
+                    <!-- @MAP: servers.map(server => ( -->
+                    <div class="bg-card rounded-lg shadow-sm border border-border p-4 hover:shadow-md transition-shadow duration-200">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between">
+                            <div class="flex-1 mb-3 sm:mb-0">
+                                <h3 class="font-semibold text-foreground mb-1" data-bind="server.name">🐝 Bee Paradise VIP Server</h3>
+                                <p class="text-muted-foreground text-sm" data-bind="server.description">Premium server with exclusive areas, double honey rates, and VIP perks. Join now for the ultimate bee experience!</p>
+                                <div class="flex items-center mt-2 text-xs text-muted-foreground">
+                                    <span data-bind="server.owner">Owner: BeeKeeper123</span>
+                                    <span class="mx-2">•</span>
+                                    <span data-bind="server.players">Players: 8/12</span>
+                                </div>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="bg-primary text-primary-foreground px-4 py-2 rounded-lg hover:bg-primary/90 transition-all duration-200 font-medium text-sm" data-event="click:joinServer" data-bind="server.joinUrl">
+                                    <i class="fas fa-play mr-1"></i>Join Server
+                                </button>
+                                <button class="bg-muted text-muted-foreground px-3 py-2 rounded-lg hover:bg-muted/80 transition-all duration-200 text-sm" data-event="click:copyServerLink">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-card rounded-lg shadow-sm border border-border p-4 hover:shadow-md transition-shadow duration-200">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between">
+                            <div class="flex-1 mb-3 sm:mb-0">
+                                <h3 class="font-semibold text-foreground mb-1" data-bind="server.name">🌟 Elite Hive Exclusive</h3>
+                                <p class="text-muted-foreground text-sm" data-bind="server.description">Members-only server featuring rare bears, special events, and enhanced gameplay mechanics for serious players.</p>
+                                <div class="flex items-center mt-2 text-xs text-muted-foreground">
+                                    <span data-bind="server.owner">Owner: HiveMaster</span>
+                                    <span class="mx-2">•</span>
+                                    <span data-bind="server.players">Players: 12/12</span>
+                                </div>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="bg-muted text-muted-foreground px-4 py-2 rounded-lg text-sm cursor-not-allowed opacity-50">
+                                    <i class="fas fa-lock mr-1"></i>Full
+                                </button>
+                                <button class="bg-muted text-muted-foreground px-3 py-2 rounded-lg hover:bg-muted/80 transition-all duration-200 text-sm" data-event="click:copyServerLink">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-card rounded-lg shadow-sm border border-border p-4 hover:shadow-md transition-shadow duration-200">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between">
+                            <div class="flex-1 mb-3 sm:mb-0">
+                                <h3 class="font-semibold text-foreground mb-1" data-bind="server.name">🚀 Speed Run Central</h3>
+                                <p class="text-muted-foreground text-sm" data-bind="server.description">Optimized for speedrunners with special tools, timing systems, and competitive leaderboards. Race to the top!</p>
+                                <div class="flex items-center mt-2 text-xs text-muted-foreground">
+                                    <span data-bind="server.owner">Owner: SpeedBee99</span>
+                                    <span class="mx-2">•</span>
+                                    <span data-bind="server.players">Players: 5/12</span>
+                                </div>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="bg-primary text-primary-foreground px-4 py-2 rounded-lg hover:bg-primary/90 transition-all duration-200 font-medium text-sm" data-event="click:joinServer" data-bind="server.joinUrl">
+                                    <i class="fas fa-play mr-1"></i>Join Server
+                                </button>
+                                <button class="bg-muted text-muted-foreground px-3 py-2 rounded-lg hover:bg-muted/80 transition-all duration-200 text-sm" data-event="click:copyServerLink">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+
+                <!-- Ad Banner Bottom -->
+                <div class="mt-12" data-mock="true">
+                    <div class="bg-card rounded-lg p-6 text-center border border-border">
+                        <span class="text-muted-foreground">Advertisement Banner - Bottom (Responsive)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: GameDetailsPage -->
+
+        <!-- @COMPONENT: AdminPanel [Admin dashboard with full CRUD operations] -->
+        <div id="adminPanel" class="hidden min-h-[calc(100vh-4rem)]">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <!-- Admin Header -->
+                <div class="flex items-center justify-between mb-8">
+                    <div>
+                        <h1 class="text-3xl font-bold text-foreground">Admin Dashboard</h1>
+                        <p class="text-muted-foreground mt-1">Manage games, servers, and advertisements</p>
+                    </div>
+                    <button id="closeAdminBtn" class="text-muted-foreground hover:text-foreground transition-colors duration-200" data-event="click:closeAdminPanel">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Admin Tabs -->
+                <div class="border-b border-border mb-6">
+                    <nav class="-mb-px flex space-x-8">
+                        <button class="admin-tab-btn py-2 px-1 border-b-2 font-medium text-sm border-primary text-primary" data-tab="games">Games</button>
+                        <button class="admin-tab-btn py-2 px-1 border-b-2 font-medium text-sm border-transparent text-muted-foreground hover:text-foreground" data-tab="ads">Advertisements</button>
+                    </nav>
+                </div>
+
+                <!-- Games Management Tab -->
+                <div id="gamesTab" class="tab-content">
+                    <!-- Add New Game Form -->
+                    <div class="bg-card rounded-lg shadow-sm border border-border p-6 mb-8">
+                        <h2 class="text-xl font-semibold text-foreground mb-4">Add New Game</h2>
+                        <form id="addGameForm" class="space-y-4" data-event="submit:addGame">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-1">Game Name</label>
+                                    <input type="text" name="gameName" class="w-full px-3 py-2 bg-muted border border-input rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-1">Roblox Place ID</label>
+                                    <input type="text" name="placeId" class="w-full px-3 py-2 bg-muted border border-input rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-foreground mb-1">Game Image URL</label>
+                                <input type="url" name="imageUrl" class="w-full px-3 py-2 bg-muted border border-input rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-foreground mb-1">Description</label>
+                                <textarea name="description" rows="3" class="w-full px-3 py-2 bg-muted border border-input rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent" required></textarea>
+                            </div>
+                            <button type="submit" class="bg-primary text-primary-foreground px-4 py-2 rounded-lg hover:bg-primary/90 transition-all duration-200 font-medium">
+                                <i class="fas fa-plus mr-2"></i>Add Game
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Existing Games List -->
+                    <div class="bg-card rounded-lg shadow-sm border border-border p-6">
+                        <h2 class="text-xl font-semibold text-foreground mb-4">Manage Games</h2>
+                        <div class="space-y-4" id="gamesList">
+                            <!-- @MAP: games.map(game => ( -->
+                            <div class="flex items-center justify-between p-4 bg-muted rounded-lg" data-bind="game.id">
+                                <div class="flex items-center space-x-4">
+                                    <img src="https://images.unsplash.com/photo-1511512578047-dfb367046420?ixlib=rb-4.0.3&auto=format&fit=crop&w=80&h=60" alt="Game thumbnail" class="w-16 h-12 object-cover rounded" data-bind="game.imageUrl">
+                                    <div>
+                                        <h3 class="font-medium text-foreground" data-bind="game.title">Bee Swarm Simulator</h3>
+                                        <p class="text-sm text-muted-foreground" data-bind="game.serverCount">1127 servers</p>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button class="text-muted-foreground hover:text-primary transition-colors duration-200" data-event="click:editGame" data-bind="game.id">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="text-muted-foreground hover:text-destructive transition-colors duration-200" data-event="click:deleteGame" data-bind="game.id">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ads Management Tab -->
+                <div id="adsTab" class="tab-content hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <!-- Ad Placement Configuration -->
+                        <div class="bg-card rounded-lg shadow-sm border border-border p-6">
+                            <h2 class="text-xl font-semibold text-foreground mb-4">Ad Placements</h2>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-2">Header Banner (728x90)</label>
+                                    <textarea class="w-full px-3 py-2 bg-muted border border-input rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent h-20 text-sm" placeholder="Paste Google Ads or other ad code here..."></textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-2">Sidebar Banner (300x250)</label>
+                                    <textarea class="w-full px-3 py-2 bg-muted border border-input rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent h-20 text-sm" placeholder="Paste Google Ads or other ad code here..."></textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-2">In-Content Banner</label>
+                                    <textarea class="w-full px-3 py-2 bg-muted border border-input rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent h-20 text-sm" placeholder="Paste Google Ads or other ad code here..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ad Settings -->
+                        <div class="bg-card rounded-lg shadow-sm border border-border p-6">
+                            <h2 class="text-xl font-semibold text-foreground mb-4">Ad Settings</h2>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-foreground">Enable Header Ads</span>
+                                    <button class="relative inline-flex h-6 w-11 items-center rounded-full bg-primary">
+                                        <span class="translate-x-6 inline-block h-4 w-4 transform rounded-full bg-white transition"></span>
+                                    </button>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-foreground">Enable Sidebar Ads</span>
+                                    <button class="relative inline-flex h-6 w-11 items-center rounded-full bg-muted">
+                                        <span class="translate-x-1 inline-block h-4 w-4 transform rounded-full bg-white transition"></span>
+                                    </button>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-foreground">Enable In-Content Ads</span>
+                                    <button class="relative inline-flex h-6 w-11 items-center rounded-full bg-primary">
+                                        <span class="translate-x-6 inline-block h-4 w-4 transform rounded-full bg-white transition"></span>
+                                    </button>
+                                </div>
+                                
+                                <div class="pt-4 border-t border-border">
+                                    <h3 class="font-medium text-foreground mb-2">Ad Networks</h3>
+                                    <div class="space-y-2">
+                                        <label class="flex items-center">
+                                            <input type="checkbox" class="mr-2" checked>
+                                            <span class="text-sm">Google AdSense</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="checkbox" class="mr-2">
+                                            <span class="text-sm">Media.net</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="checkbox" class="mr-2">
+                                            <span class="text-sm">Goodleads</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="w-full mt-6 bg-primary text-primary-foreground px-4 py-2 rounded-lg hover:bg-primary/90 transition-all duration-200 font-medium">
+                                Save Ad Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: AdminPanel -->
+
+        <!-- @COMPONENT: AddServerModal [Modal for manually adding servers] -->
+        <div id="addServerModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="bg-card rounded-xl shadow-2xl border border-border w-full max-w-md">
+                <div class="flex items-center justify-between p-6 border-b border-border">
+                    <h2 class="text-xl font-semibold text-foreground">Add Private Server</h2>
+                    <button id="closeModalBtn" class="text-muted-foreground hover:text-foreground transition-colors duration-200" data-event="click:closeAddServerModal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="p-6">
+                    <form id="addServerForm" class="space-y-4" data-event="submit:addServer">
+                        <div>
+                            <label class="block text-sm font-medium text-foreground mb-1">Server Name</label>
+                            <input type="text" name="serverName" class="w-full px-3 py-2 bg-muted border border-input rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent" placeholder="Exactly as shown on Roblox" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-foreground mb-1">Description</label>
+                            <textarea name="serverDescription" rows="3" class="w-full px-3 py-2 bg-muted border border-input rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent" placeholder="Server description and features"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-foreground mb-1">Server Link</label>
+                            <input type="url" name="serverLink" class="w-full px-3 py-2 bg-muted border border-input rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent" placeholder="https://www.roblox.com/games/..." required>
+                        </div>
+                        <div class="flex space-x-3 pt-4">
+                            <button type="submit" class="flex-1 bg-primary text-primary-foreground px-4 py-2 rounded-lg hover:bg-primary/90 transition-all duration-200 font-medium">
+                                Add Server
+                            </button>
+                            <button type="button" id="cancelModalBtn" class="flex-1 bg-muted text-muted-foreground px-4 py-2 rounded-lg hover:bg-muted/80 transition-all duration-200 font-medium" data-event="click:closeAddServerModal">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: AddServerModal -->
+    </div>
+    <!-- @END_COMPONENT: MainApp -->
+
+    <script>
+        (function() {
+            // Page state management
+            let currentPage = 'homepage';
+            let selectedGame = null;
+
+            // DOM elements
+            const homepage = document.getElementById('homepage');
+            const gamesGrid = document.getElementById('gamesGrid');
+            const gameDetailsPage = document.getElementById('gameDetailsPage');
+            const adminPanel = document.getElementById('adminPanel');
+            const addServerModal = document.getElementById('addServerModal');
+
+            // Navigation functions
+            function showPage(pageName) {
+                // Hide all pages
+                homepage.classList.add('hidden');
+                gamesGrid.classList.add('hidden');
+                gameDetailsPage.classList.add('hidden');
+                adminPanel.classList.add('hidden');
+
+                // Show requested page
+                currentPage = pageName;
+                document.getElementById(pageName).classList.remove('hidden');
+            }
+
+            function showModal(modalElement) {
+                modalElement.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function hideModal(modalElement) {
+                modalElement.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }
+
+            // Event Handlers
+            document.getElementById('discoverBtn').addEventListener('click', function() {
+                showPage('gamesGrid');
+            });
+
+            document.getElementById('backToGames').addEventListener('click', function() {
+                showPage('gamesGrid');
+            });
+
+            document.getElementById('adminBtn').addEventListener('click', function() {
+                showPage('adminPanel');
+            });
+
+            document.getElementById('closeAdminBtn').addEventListener('click', function() {
+                showPage(currentPage === 'adminPanel' ? 'homepage' : currentPage);
+            });
+
+            document.getElementById('loginBtn').addEventListener('click', function() {
+                // TODO: Implement Roblox OAuth login
+                alert('Roblox login integration would be implemented here');
+            });
+
+            // Game card click handlers
+            document.querySelectorAll('.game-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    showPage('gameDetailsPage');
+                });
+            });
+
+            // Add server modal handlers
+            document.getElementById('addServerBtn').addEventListener('click', function() {
+                showModal(addServerModal);
+            });
+
+            document.getElementById('closeModalBtn').addEventListener('click', function() {
+                hideModal(addServerModal);
+            });
+
+            document.getElementById('cancelModalBtn').addEventListener('click', function() {
+                hideModal(addServerModal);
+            });
+
+            // Search functionality
+            document.getElementById('searchInput').addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                const gameCards = document.querySelectorAll('.game-card');
+                
+                gameCards.forEach(card => {
+                    const title = card.querySelector('h3').textContent.toLowerCase();
+                    if (title.includes(searchTerm) || searchTerm === '') {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+
+            // Admin tab switching
+            document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const tabName = this.dataset.tab;
+                    
+                    // Update tab buttons
+                    document.querySelectorAll('.admin-tab-btn').forEach(b => {
+                        b.classList.remove('border-primary', 'text-primary');
+                        b.classList.add('border-transparent', 'text-muted-foreground');
+                    });
+                    this.classList.add('border-primary', 'text-primary');
+                    this.classList.remove('border-transparent', 'text-muted-foreground');
+
+                    // Update tab content
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.add('hidden');
+                    });
+                    document.getElementById(tabName + 'Tab').classList.remove('hidden');
+                });
+            });
+
+            // Form submissions
+            document.getElementById('addGameForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                // TODO: Implement game addition logic
+                alert('Game would be added to database');
+            });
+
+            document.getElementById('addServerForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                // TODO: Implement server addition logic
+                hideModal(addServerModal);
+                alert('Server would be added to database');
+            });
+
+            // Server sync functionality
+            document.getElementById('syncServersBtn').addEventListener('click', function() {
+                // TODO: Implement Roblox API integration for server syncing
+                alert('Would sync servers from Roblox API');
+            });
+
+            // Copy server link functionality
+            document.querySelectorAll('[data-event="click:copyServerLink"]').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    // TODO: Implement copy to clipboard
+                    alert('Server link copied to clipboard');
+                });
+            });
+
+            // Join server functionality
+            document.querySelectorAll('[data-event="click:joinServer"]').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    // TODO: Implement server joining logic
+                    window.open('https://www.roblox.com/games/...', '_blank');
+                });
+            });
+
+            // Close modal on outside click
+            addServerModal.addEventListener('click', function(e) {
+                if (e.target === addServerModal) {
+                    hideModal(addServerModal);
+                }
+            });
+
+            // Initialize page
+            console.log('RobloxServers website initialized');
+        })();
+    </script>
+</body>
+</html>
